@@ -4,6 +4,7 @@
   "labels": ["dependencies"],
   "timezone": "Europe/Copenhagen",
   "schedule": ["every weekend"],
+  "updateNotScheduled": false,
   "prHourlyLimit": 2,
   "prConcurrentLimit": 5,
   "minimumReleaseAge": "3 days",
@@ -25,6 +26,14 @@
       "description": "Group npm dependencies",
       "matchManagers": ["npm"],
       "groupName": "npm dependencies",
+      "schedule": ["every weekend"]
+    },
+    {
+      "description": "Group updates of GitHub Actions and reusable workflows; Renovate puts major updates in a second pull request. The estate's own actions and workflows stay out: an update of them can need a stricter review, which would hold back the whole group",
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["action"],
+      "matchPackageNames": ["!manyfold-dk/**"],
+      "groupName": "GitHub Actions",
       "schedule": ["every weekend"]
     },
     {
