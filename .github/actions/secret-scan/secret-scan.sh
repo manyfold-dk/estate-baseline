@@ -12,6 +12,9 @@
 #   --before/--head push: the previous and new tip
 #   --print-range  print the git log range and exit (tests; needs no gitleaks)
 #
+# The scanner's own allow comment on a line counts for nothing here: whoever writes a secret could
+# write the comment too. An exception goes in .gitleaksignore, by fingerprint.
+#
 # Needs the full history in the checkout (actions/checkout fetch-depth: 0).
 # Exit 0: clean. Exit 1: gitleaks found something, values redacted. Exit 2: could not run.
 
@@ -51,7 +54,7 @@ if [ "$print" = true ]; then echo "$range"; exit 0; fi
 
 command -v gitleaks >/dev/null 2>&1 || { echo "secret-scan: gitleaks not installed; nothing was scanned" >&2; exit 2; }
 echo "secret-scan: git log range: $range"
-if ! gitleaks git --redact --no-banner --verbose --log-level warn --log-opts="$range" .; then
+if ! gitleaks git --ignore-gitleaks-allow --redact --no-banner --verbose --log-level warn --log-opts="$range" .; then
   echo "secret-scan: gitleaks found a credential (values redacted above)." >&2
   echo "secret-scan: rotate it if it was real, then remove it from the branch history;" >&2
   echo "secret-scan: a false positive goes in .gitleaksignore by fingerprint." >&2
