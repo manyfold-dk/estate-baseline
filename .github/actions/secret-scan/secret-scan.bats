@@ -69,6 +69,18 @@ need_gitleaks() { command -v gitleaks >/dev/null 2>&1 || skip "gitleaks not inst
   [[ "$output" != *"$body"* ]]
 }
 
+@test "the scanner's own allow comment on the line does not switch the scan off" {
+  need_gitleaks
+  body="$(commit_token)"
+  # The marker is in two parts, so this file does not carry it.
+  printf 'token = "ghp_%s" # gitleaks:%s\n' "$body" allow > config.txt
+  git commit -q -a --amend -m "add config"
+  run "$SCRIPT" --event pull_request --base "$BASE" --head "$(git rev-parse HEAD)"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"config.txt"* ]]
+  [[ "$output" != *"$body"* ]]
+}
+
 @test "a clean pull request passes even when an older commit holds a finding" {
   need_gitleaks
   commit_token >/dev/null; OLD="$(git rev-parse HEAD)"

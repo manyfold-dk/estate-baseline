@@ -124,6 +124,20 @@ teardown() { [ -z "${tmp:-}" ] || rm -rf "$tmp"; }
   [[ "$output" == *"settings.txt:2: Github (value redacted)"* ]]
 }
 
+@test "an allow comment on the line switches neither scanner off" {
+  # The value as in the test above; each marker is in two parts, so this file carries none.
+  letters="$(LC_ALL=C tr -dc 'A-Za-z' </dev/urandom | head -c 18)"
+  digits="$(LC_ALL=C tr -dc '0-9' </dev/urandom | head -c 18)"
+  body=""
+  for i in $(seq 0 17); do body="$body${letters:i:1}${digits:i:1}"; done
+  printf 'first line\ntoken = "ghp_%s" # gitleaks:%s trufflehog:%s\n' "$body" allow ignore > "$export/settings.txt"
+  run "$check" "$export" --names "$names"
+  [ "$status" -eq 1 ]
+  [[ "$output" != *"$body"* ]]
+  [[ "$output" == *"RuleID:"*"github-pat"* ]]
+  [[ "$output" == *"settings.txt:2: Github (value redacted)"* ]]
+}
+
 @test "a Yarn lockfile checksum beside a package name with 'flat' passes trufflehog" {
   # Yarn 4 writes each checksum as 128 hex characters; FlatIO matches any such string near
   # the word "flat" (array-flatten, flat-cache). A real digest, not a repeated character:
